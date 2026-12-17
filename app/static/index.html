@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KuliahCast – ubah materi jadi podcast ringkas</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="brand"><span class="brand__logo" aria-hidden="true">K</span><span class="brand__name">KuliahCast</span></div>
+      <span class="pill pill--live"><span class="dot"></span>Ruang belajar audio</span>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <p class="eyebrow">Belajar lebih fleksibel</p>
+      <h1>Ubah materi kuliah<br><span>jadi podcast ringkas.</span></h1>
+      <p class="lead">Unggah materi, periksa pembagian babnya, lalu dengarkan dalam format audio yang hemat kuota dan aman dari kebocoran.</p>
+    </section>
+
+    <!-- LANGKAH 1 -->
+    <section class="card" id="step-upload" aria-labelledby="t-upload">
+      <div class="card__head"><div><p class="eyebrow eyebrow--small">Mulai di sini</p><h2 id="t-upload">Buat podcast baru</h2></div><span class="step">01 / 03</span></div>
+
+      <label class="dropzone" id="dropzone" for="file">
+        <span class="dropzone__icon" aria-hidden="true">📄</span>
+        <span class="dropzone__text">
+          <strong id="file-name">Unggah dokumen kamu</strong>
+          <small id="file-hint">Pilih file atau seret ke sini · TXT, PDF, DOCX · maks. 10 MB</small>
+        </span>
+        <input type="file" id="file" accept=".txt,.pdf,.docx">
+      </label>
+
+      <div class="field">
+        <div class="field__row"><label for="ratio">Tingkat ringkasan</label><span class="chip" id="ratio-value">40%</span></div>
+        <input type="range" id="ratio" min="0.2" max="1" step="0.1" value="0.4">
+        <div class="field__row field__row--hint"><span>Lebih ringkas</span><span>Lebih lengkap</span></div>
+        <p class="hint">100% berarti teks tidak diringkas.</p>
+      </div>
+
+      <details class="advanced">
+        <summary>Opsi pembagian bab</summary>
+        <div class="advanced__body">
+          <label for="mode">Cara membagi dokumen</label>
+          <select id="mode">
+            <option value="auto">Otomatis (disarankan): ikuti judul bab dokumen</option>
+            <option value="words">Per jumlah kata: abaikan judul, potong di batas paragraf</option>
+            <option value="single">Satu audio utuh</option>
+          </select>
+          <div id="words-field" hidden>
+            <label for="words">Kata per bagian</label>
+            <input type="number" id="words" min="100" max="1500" step="50" value="450">
+            <p class="hint">450 kata kira-kira 3 menit audio.</p>
+          </div>
+        </div>
+      </details>
+
+      <button class="btn btn--primary btn--block" id="analyze" type="button" disabled>Analisis dokumen <span aria-hidden="true">→</span></button>
+    </section>
+
+    <!-- LANGKAH 2 -->
+    <section class="card" id="step-review" aria-labelledby="t-review" hidden>
+      <div class="card__head"><div><p class="eyebrow eyebrow--small">Periksa dulu</p><h2 id="t-review">Tinjau bab</h2></div><span class="step">02 / 03</span></div>
+      <p class="muted">Ganti judul, hilangkan bab yang tidak perlu, atau gabungkan bab dengan bab di atasnya sebelum audio dibuat.</p>
+      <div class="field">
+        <label for="material-title">Judul materi <small class="muted">(dipakai sebagai nama file yang diunduh)</small></label>
+        <input type="text" id="material-title" maxlength="120">
+      </div>
+      <ol class="review-list" id="review-list"></ol>
+      <div class="summary-bar"><span id="review-summary"></span></div>
+      <div class="actions">
+        <button class="btn" id="back-to-upload" type="button">Ganti file</button>
+        <button class="btn btn--primary" id="start" type="button">Mulai buat audio <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <!-- STATUS -->
+    <section class="status" aria-live="polite">
+      <div class="status__head"><span class="status__icon" aria-hidden="true">✦</span><strong>Status proses</strong></div>
+      <p id="status-text">Siap menerima materi kamu.</p>
+      <progress id="progress" max="1" value="0" hidden></progress>
+    </section>
+
+    <!-- LANGKAH 3 -->
+    <section class="card" id="step-listen" aria-labelledby="t-listen" hidden>
+      <div class="card__head"><div><p class="eyebrow eyebrow--small">Siap didengarkan</p><h2 id="t-listen">Podcast kamu</h2></div><span class="step">03 / 03</span></div>
+
+      <div class="toolbar">
+        <div><label for="bitrate">Kualitas</label><select id="bitrate"></select></div>
+        <div><label for="listener">ID pendengar <small class="muted">(watermark)</small></label>
+          <input id="listener" placeholder="mis. budi" pattern="[A-Za-z0-9_.-]{1,40}"></div>
+      </div>
+      <p class="hint" id="listener-hint" role="note"></p>
+
+      <ol class="chapter-list" id="chapter-list"></ol>
+
+      <details class="advanced">
+        <summary>Perbandingan ukuran file (kompresi)</summary>
+        <div class="advanced__body" id="stats"></div>
+      </details>
+      <div class="actions"><button class="btn" id="restart" type="button">Buat podcast lain</button></div>
+    </section>
+
+    <details class="card card--tools" id="watermark-check">
+      <summary>Periksa watermark rekaman</summary>
+      <p class="muted">Unggah rekaman yang dicurigai bocor dan daftar ID kandidat. Skor di atas ambang menunjukkan pemilik salinan itu (audio minimal 6 detik, disarankan 48 kbps ke atas).</p>
+      <div class="inline-form">
+        <input type="file" id="wm-file" accept="audio/*,.ogg,.opus" aria-label="File audio yang diperiksa">
+        <input id="wm-candidates" placeholder="ID kandidat, pisah koma (mis. budi,sari,andi)" aria-label="ID kandidat">
+        <button class="btn" type="button" id="wm-button">Periksa</button>
+      </div>
+      <div id="wm-result" aria-live="polite"></div>
+    </details>
+  </main>
+
+  <footer class="footer"><strong>KuliahCast</strong><span>Belajar kapan saja, dengarkan di mana saja.</span></footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
